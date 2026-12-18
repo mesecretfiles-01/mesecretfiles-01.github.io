@@ -1,0 +1,52 @@
+# [CW-03] Lexora Notes web -> GitHub Pages
+name: Lexora Notes Web
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+env:
+  WEB_REF: v3.4.15
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: cfg }
+      - uses: actions/checkout@v4
+        with: { repository: streetwriters/notesnook, ref: '${{ env.WEB_REF }}', path: src }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22.x }
+      - name: Branding
+        run: |
+          BRAND_NAME="Lexora Notes" python3 cfg/branding/brand_app.py src
+          python3 cfg/branding/unlock.py src
+          bash cfg/branding/desktop.sh src
+          bash cfg/branding/web.sh src
+      - name: Build web
+        working-directory: src
+        env: { NODE_OPTIONS: --max-old-space-size=6144 }
+        run: |
+          npm ci --ignore-scripts --prefer-offline --no-audit
+          npm run bootstrap -- --scope=web
+          npm run build:web
+      - name: SPA fallback
+        run: |
+          cp src/apps/web/build/index.html src/apps/web/build/404.html
+          touch src/apps/web/build/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: src/apps/web/build }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
