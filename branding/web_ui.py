@@ -50,3 +50,14 @@ splash=('<div id="splash" class="hidden">'
  '</div></div>')
 edit("apps/web/src/index.html",lambda s:re.sub(r'<div id="splash" class="hidden">.*?</div>\s*(?=<div id="dialogContainer")',lambda m:splash+"\n    ",s,count=1,flags=re.S))
 print("splash ok")
+# --- testimonial card: owner photo (circle) + "Lexora LLC / Ehsan Abarham"
+import shutil
+tdir=os.path.join(S,"apps/web/src/assets/testimonials")
+if os.path.isdir(tdir):
+    shutil.copy(os.path.join(H,"assets/lexora-founder.jpg"),os.path.join(tdir,"lexora-founder.jpg"))
+    def testi(s):
+        s=s.replace('testimonials/cameron.jpg','testimonials/lexora-founder.jpg')
+        s=re.sub(r'const testimonial = \{.*?\n\};','const testimonial = {\n  username: "Ehsan Abarham",\n  image: Cameron,\n  name: "Lexora LLC",\n  link: "https://mesecretfiles-01.github.io",\n  text: "Lexora Notes. Organise All Your Thoughts."\n};',s,count=1,flags=re.S)
+        return s.replace('@{testimonial.username}','{testimonial.username}')
+    edit("apps/web/src/dialogs/buy-dialog/plan-list.tsx",testi)
+print("testimonial ok")
