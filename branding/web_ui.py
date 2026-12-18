@@ -71,3 +71,28 @@ def auth(s):
     return s.replace('@{testimonial.username}','{testimonial.username}')
 edit("apps/web/src/components/auth-container/index.jsx",auth,False)
 print("auth ok")
+# --- login screen copy (user-provided, 2026-12-18)
+AUTH_TITLE="Documents, designed to work with you."
+AUTH_BODY=("Lexora Platform is a unified document ecosystem built to transform the way people create, organize, manage, and interact with information. At its core, Lexora Universal Document Platform brings documents and powerful capabilities together in one flexible environment.\\n\\n"
+ "Lexora Notes Lite is its lightweight edition, designed for speed, simplicity, and everyday use \u2014 giving you quick access to the essential tools you need, whenever you need them.")
+def auth2(s):
+    s=s.replace('text: "Lexora Notes. Organise All Your Thoughts."\n  }\n];','text: "'+AUTH_BODY+'"\n  }\n];',1)
+    s=s.replace('const title = useMemo(() => randomTitle(), []);','const title = "'+AUTH_TITLE+'";',1)
+    s=s.replace('''            sx={{ fontSize: 16, color: "paragraph-secondary" }}
+          >
+            {testimonial.text}
+          </Text>''','''            sx={{ fontSize: 16, color: "paragraph-secondary", whiteSpace: "pre-line" }}
+          >
+            {testimonial.text}
+          </Text>
+          <Flex mt={4} mb={2} sx={{ flexDirection: "column" }}>
+            <Text variant="heading" sx={{ fontSize: 26, letterSpacing: 6, fontWeight: "bold" }}>
+              LEXORA
+            </Text>
+            <Text variant="body" sx={{ fontSize: 13, letterSpacing: 2, color: "paragraph-secondary" }}>
+              Universal Platform
+            </Text>
+          </Flex>''',1)
+    return s
+edit("apps/web/src/components/auth-container/index.jsx",auth2,False)
+print("auth copy ok")
