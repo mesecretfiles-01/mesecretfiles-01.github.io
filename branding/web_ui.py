@@ -22,3 +22,21 @@ for p in ["apps/web/public"]:
         if f.endswith((".webmanifest",".json")) and "manifest" in f:
             edit(os.path.join(p,f),lambda s:re.sub(r"\bNotesnook\b",B,s),False)
 print("web ui ok")
+# --- logos (web symbols, favicon.svg, recovery-key png)
+H=os.path.dirname(os.path.abspath(__file__))
+src=open(os.path.join(H,"brand_app.py"),encoding="utf-8").read()
+i=src.index("LOGO='''")+8; LOGO=src[i:src.index("'''",i)]
+inner=LOGO[LOGO.index(">")+1:LOGO.rindex("</svg>")]
+mark=inner[inner.index("<g"):]
+full='<symbol id="full-logo" viewBox="0 0 1024 1024">'+inner+'</symbol>'
+themed='<symbol id="themed-logo" viewBox="165 155 700 700">'+mark.replace('fill="#FFFFFF"','style="fill: var(--heading)"')+'</symbol>'
+def logos(s):
+    s=re.sub(r'<symbol id="full-logo".*?</symbol>',lambda m:full,s,count=1,flags=re.S)
+    return re.sub(r'<symbol id="themed-logo".*?</symbol>',lambda m:themed,s,count=1,flags=re.S)
+edit("apps/web/src/index.html",logos)
+fs=os.path.join(S,"apps/web/public/favicon.svg")
+if os.path.exists(fs): open(fs,"w").write(LOGO)
+pn=os.path.join(S,"apps/web/src/assets/notesnook-logo.png")
+if os.path.exists(pn) and os.path.exists("/tmp/lexora_desk.png"):
+    import subprocess; subprocess.run(["convert","/tmp/lexora_desk.png","-resize","192x192","PNG32:"+pn],check=True)
+print("web logos ok")
