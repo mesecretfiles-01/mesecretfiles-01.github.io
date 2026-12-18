@@ -29,7 +29,7 @@ jobs:
           BRAND_NAME="Lexora Notes" python3 cfg/branding/brand_app.py src
           python3 cfg/branding/unlock.py src
           bash cfg/branding/desktop.sh src
-          bash cfg/branding/web.sh src
+          python3 cfg/branding/web_ui.py src
       - name: Build web
         working-directory: src
         env: { NODE_OPTIONS: --max-old-space-size=6144 }
