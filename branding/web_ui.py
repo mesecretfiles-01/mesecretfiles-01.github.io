@@ -40,3 +40,13 @@ pn=os.path.join(S,"apps/web/src/assets/notesnook-logo.png")
 if os.path.exists(pn) and os.path.exists("/tmp/lexora_desk.png"):
     import subprocess; subprocess.run(["convert","/tmp/lexora_desk.png","-resize","192x192","PNG32:"+pn],check=True)
 print("web logos ok")
+# --- startup splash: Lexora icon + Lexora Notebook Lite wordmark
+import base64
+wm=base64.b64encode(open(os.path.join(H,"assets/lexora-wordmark.png"),"rb").read()).decode()
+splash=('<div id="splash" class="hidden">'
+ '<svg style="height: 96px; width: 96px" viewBox="0 0 1024 1024"><use href="#full-logo" /></svg>'
+ '<div style="margin-top: 18px; background: #ffffff; border-radius: 14px; padding: 10px 18px">'
+ '<img alt="Lexora Notebook Lite" style="width: 260px; max-width: 70vw; display: block" src="data:image/png;base64,'+wm+'" />'
+ '</div></div>')
+edit("apps/web/src/index.html",lambda s:re.sub(r'<div id="splash" class="hidden">.*?</div>\s*(?=<div id="dialogContainer")',lambda m:splash+"\n    ",s,count=1,flags=re.S))
+print("splash ok")
