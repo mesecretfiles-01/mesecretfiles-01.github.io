@@ -61,3 +61,13 @@ if os.path.isdir(tdir):
         return s.replace('@{testimonial.username}','{testimonial.username}')
     edit("apps/web/src/dialogs/buy-dialog/plan-list.tsx",testi)
 print("testimonial ok")
+# --- login screen testimonials -> owner card; every testimonial photo file -> owner photo
+if os.path.isdir(tdir):
+    for f in os.listdir(tdir):
+        if f.endswith(".jpg"): shutil.copy(os.path.join(H,"assets/lexora-founder.jpg"),os.path.join(tdir,f))
+OWNER='{\n    username: "Ehsan Abarham",\n    image: Jason,\n    name: "Lexora LLC",\n    link: "https://mesecretfiles-01.github.io",\n    text: "Lexora Notes. Organise All Your Thoughts."\n  }'
+def auth(s):
+    s=re.sub(r'const testimonials = \[.*?\n\];','const testimonials = [\n  '+OWNER+'\n];',s,count=1,flags=re.S)
+    return s.replace('@{testimonial.username}','{testimonial.username}')
+edit("apps/web/src/components/auth-container/index.jsx",auth,False)
+print("auth ok")
